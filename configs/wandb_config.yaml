@@ -1,0 +1,265 @@
+# WandB Configuration for Trident Island RL Agent
+# This configuration file defines all WandB integration settings
+
+# Project settings
+project:
+  name: "trident-island-rl"
+  entity: null  # Set to your WandB username/team
+  tags: ["hierarchical-rl", "multi-agent", "regime-detection", "tactical-execution"]
+
+# Experiment settings
+experiment:
+  name_prefix: "trident-rl"
+  description: "Hierarchical RL agent for Trident Island wargame"
+  notes: "Phase 0 - Generic Infrastructure with comprehensive monitoring"
+
+# Logging configuration
+logging:
+  # Training metrics
+  training_metrics:
+    enabled: true
+    frequency: 1  # Log every N episodes
+    metrics:
+      - "episode_reward"
+      - "episode_length"
+      - "training_time"
+      - "loss_policy"
+      - "loss_value"
+      - "entropy"
+      - "kl_divergence"
+  
+  # Regime detection metrics
+  regime_metrics:
+    enabled: true
+    frequency: 1  # Log every N timesteps
+    metrics:
+      - "regime_prediction"
+      - "regime_confidence"
+      - "regime_accuracy"
+      - "regime_transitions"
+      - "regime_features"
+  
+  # Tactical execution metrics
+  tactical_metrics:
+    enabled: true
+    frequency: 1  # Log every N timesteps
+    metrics:
+      - "agent_rewards"
+      - "coordination_score"
+      - "action_diversity"
+      - "action_consistency"
+      - "action_masks"
+  
+  # Heuristic compliance metrics
+  heuristic_metrics:
+    enabled: true
+    frequency: 1  # Log every N episodes
+    metrics:
+      - "doctrine_compliance"
+      - "operational_compliance"
+      - "tactical_compliance"
+      - "guidance_strength"
+      - "heuristic_scores"
+  
+  # Risk metrics
+  risk_metrics:
+    enabled: true
+    frequency: 1  # Log every N episodes
+    metrics:
+      - "value_at_risk"
+      - "conditional_value_at_risk"
+      - "regime_risk_profile"
+      - "risk_aversion"
+  
+  # System metrics
+  system_metrics:
+    enabled: true
+    frequency: 10  # Log every N episodes
+    metrics:
+      - "gpu_utilization"
+      - "gpu_temperature"
+      - "gpu_memory"
+      - "cpu_usage"
+      - "memory_usage"
+      - "training_time"
+
+# Visualization settings
+visualization:
+  # Create plots
+  create_plots: true
+  
+  # Plot types
+  plots:
+    episode_rewards:
+      enabled: true
+      title: "Episode Rewards Over Time"
+      x_label: "Episode"
+      y_label: "Reward"
+    
+    regime_accuracy:
+      enabled: true
+      title: "Regime Detection Accuracy"
+      x_label: "Episode"
+      y_label: "Accuracy"
+    
+    coordination_score:
+      enabled: true
+      title: "Multi-Agent Coordination"
+      x_label: "Timestep"
+      y_label: "Coordination Score"
+    
+    action_diversity:
+      enabled: true
+      title: "Action Diversity"
+      x_label: "Timestep"
+      y_label: "Diversity Score"
+    
+    gpu_utilization:
+      enabled: true
+      title: "GPU Utilization"
+      x_label: "Time"
+      y_label: "Utilization %"
+  
+  # Summary plots
+  summary_plots:
+    enabled: true
+    frequency: 100  # Create every N episodes
+
+# Model artifacts
+artifacts:
+  # Save model checkpoints
+  save_models: true
+  
+  # Model types to save
+  model_types:
+    - "regime_detector"
+    - "tactical_executor"
+    - "centralized_critic"
+    - "heuristic_guide"
+  
+  # Save frequency
+  save_frequency: 1000  # Save every N episodes
+  
+  # Model metadata
+  metadata:
+    include_hyperparameters: true
+    include_performance_metrics: true
+    include_architecture_info: true
+
+# Data collection
+data_collection:
+  # Enable data collection
+  enabled: true
+  
+  # Storage settings
+  storage:
+    path: "data/experiments"
+    format: "hdf5"  # hdf5, parquet, or json
+    compression: "gzip"
+  
+  # Buffer settings
+  buffer:
+    size: 10000
+    save_frequency: 1000
+  
+  # Data types to collect
+  data_types:
+    - "episodes"
+    - "timesteps"
+    - "regime_detection"
+    - "tactical_execution"
+    - "system_metrics"
+
+# Monitoring settings
+monitoring:
+  # Enable monitoring
+  enabled: true
+  
+  # Performance monitoring
+  performance:
+    window_size: 100
+    alert_thresholds:
+      reward_drop: -0.1
+      training_time: 10.0
+      gpu_utilization: 95.0
+      memory_usage: 90.0
+  
+  # Regime monitoring
+  regime:
+    num_regimes: 5
+    accuracy_threshold: 0.8
+    confidence_threshold: 0.7
+  
+  # Tactical monitoring
+  tactical:
+    num_agents: 4
+    coordination_threshold: 0.6
+    diversity_threshold: 0.3
+
+# Alerting settings
+alerting:
+  # Enable alerts
+  enabled: true
+  
+  # Alert types
+  alert_types:
+    - "performance_degradation"
+    - "regime_accuracy_drop"
+    - "coordination_failure"
+    - "system_overload"
+  
+  # Alert channels
+  channels:
+    - "wandb"
+    - "log_file"
+    - "console"
+
+# Experiment comparison
+comparison:
+  # Enable experiment comparison
+  enabled: true
+  
+  # Comparison metrics
+  metrics:
+    - "episode_reward"
+    - "regime_accuracy"
+    - "coordination_score"
+    - "training_efficiency"
+  
+  # Comparison methods
+  methods:
+    - "statistical_significance"
+    - "performance_ranking"
+    - "hyperparameter_analysis"
+
+# Offline mode
+offline:
+  # Enable offline mode
+  enabled: false
+  
+  # Offline settings
+  settings:
+    sync_on_finish: true
+    local_storage: "wandb_offline"
+
+# Advanced settings
+advanced:
+  # Custom metrics
+  custom_metrics:
+    enabled: false
+    metrics: []
+  
+  # Custom visualizations
+  custom_visualizations:
+    enabled: false
+    plots: []
+  
+  # Custom alerts
+  custom_alerts:
+    enabled: false
+    alerts: []
+
+
+
+
+

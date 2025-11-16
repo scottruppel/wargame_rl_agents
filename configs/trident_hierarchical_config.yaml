@@ -1,0 +1,183 @@
+# Trident Hierarchical Agent Configuration
+# This configuration is optimized for the W4A wargame environment
+# with regime detection and tactical execution
+
+# Experiment Configuration
+experiment:
+  name: "trident-hierarchical-w4a"
+  seed: 42
+  description: "Trident Hierarchical Agent for W4A Competition"
+
+# Environment Configuration
+environment:
+  type: "HTTPW4AEnv"
+  server_url: "http://192.168.4.29:8000"
+  faction: "legacy"  # or "dynasty"
+  action_mode: "rl"  # Use action translation layer
+  timeout: 30.0
+  max_retries: 3
+  retry_delay: 1.0
+  num_envs: 1
+
+# Agent Configuration
+agent:
+  type: "TridentHierarchicalAgent"
+  obs_dim: 2051  # W4A observation dimension
+  max_entities: 20  # Maximum entities per faction
+  max_target_groups: 10  # Maximum target groups
+  device: "auto"  # "auto", "cpu", or "cuda"
+  
+  # Regime Detector Configuration
+  regime_detector:
+    num_regimes: 10
+    hidden_dim: 128
+    use_liquid_cells: true
+    learning_rate: 3e-4
+    gamma: 0.99
+    gae_lambda: 0.95
+    clip_ratio: 0.2
+    value_loss_coef: 0.5
+    entropy_coef: 0.01
+    max_grad_norm: 0.5
+    n_epochs: 10
+    batch_size: 64
+    
+    # Regime names (from prototype)
+    regime_names:
+      - "early_recon"
+      - "intel_gathering" 
+      - "positioning"
+      - "capture_approach"
+      - "capture_defense"
+      - "capture_contest"
+      - "kill_ratio_recovery"
+      - "kill_ratio_defense"
+      - "endgame_capture"
+      - "endgame_attrition"
+  
+  # Tactical Executor Configuration
+  tactical_executor:
+    action_dim: 13  # Action translation dimension
+    hidden_dim: 128
+    learning_rate: 3e-4
+    gamma: 0.99
+    gae_lambda: 0.95
+    clip_ratio: 0.2
+    value_loss_coef: 0.5
+    entropy_coef: 0.01
+    max_grad_norm: 0.5
+    n_epochs: 10
+    batch_size: 64
+  
+  # MAPPO Configuration
+  mappo:
+    num_agents: 20
+    global_state_dim: 2051
+    agent_obs_dim: 36  # Per-entity observation
+    agent_action_dim: 13  # Action components
+    learning_rate: 3e-4
+    gamma: 0.99
+    gae_lambda: 0.95
+    clip_ratio: 0.2
+    value_loss_coef: 0.5
+    entropy_coef: 0.01
+    max_grad_norm: 0.5
+    n_epochs: 10
+    batch_size: 64
+    update_frequency: 2048
+
+# Training Configuration
+training:
+  total_episodes: 35  # 7 hours at ~12 minutes per episode
+  total_timesteps: 1000000
+  max_episode_steps: 1500  # 12+ minutes per episode
+  checkpoint_interval: 10  # Save every 10 episodes
+  eval_interval: 5  # Evaluate every 5 episodes
+  eval_episodes: 3  # Number of episodes for evaluation
+  
+  # Learning rate scheduling
+  learning_rate_schedule:
+    type: "linear"  # "linear", "cosine", "exponential"
+    start_lr: 3e-4
+    end_lr: 1e-5
+    total_steps: 1000000
+  
+  # Early stopping
+  early_stopping:
+    enabled: false
+    patience: 10
+    min_delta: 0.01
+
+# Logging Configuration
+logging:
+  log_dir: "logs"
+  experiment_name: "trident-hierarchical-w4a"
+  tensorboard: true
+  wandb: false
+  wandb_project: "trident-hierarchical-w4a"
+  wandb_entity: null
+  log_interval: 1  # Log every episode
+  save_interval: 10  # Save every 10 episodes
+  
+  # GPU Monitoring
+  gpu_monitoring:
+    enabled: true
+    platform: "auto"  # "auto", "jetson", "cuda"
+    log_interval: 100
+  
+  # Memory Monitoring
+  memory_monitoring:
+    enabled: true
+    log_interval: 100
+
+# Checkpointing Configuration
+checkpointing:
+  max_checkpoints: 10
+  save_best: true
+  save_last: true
+  save_frequency: 10  # Save every 10 episodes
+  
+  # Checkpoint naming
+  checkpoint_format: "checkpoint_episode_{episode}.pt"
+  best_checkpoint_name: "best_checkpoint.pt"
+  last_checkpoint_name: "last_checkpoint.pt"
+
+# Monitoring Configuration
+monitoring:
+  gpu_monitoring: true
+  memory_monitoring: true
+  performance_monitoring: true
+  
+  # Performance thresholds
+  performance_thresholds:
+    min_episode_reward: -1000.0
+    max_episode_length: 2000
+    min_learning_rate: 1e-6
+
+# Hardware Configuration
+hardware:
+  device: "auto"  # "auto", "cpu", "cuda"
+  mixed_precision: false  # Enable for Jetson optimization
+  compile_model: false  # PyTorch 2.0+ compilation
+  
+  # Memory optimization
+  memory_optimization:
+    gradient_accumulation: 1
+    clear_cache_frequency: 100
+
+# Debug Configuration
+debug:
+  enabled: false
+  log_level: "INFO"
+  save_debug_info: false
+  debug_interval: 100
+  
+  # Debug features
+  features:
+    log_actions: false
+    log_observations: false
+    log_rewards: true
+    log_regime_detection: true
+    log_tactical_execution: true
+
+

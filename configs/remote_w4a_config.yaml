@@ -1,0 +1,230 @@
+# Remote W4A Training Configuration
+# This configuration is optimized for training on Jetson Orin Nano
+
+# Environment Configuration
+environment:
+  server_url: "http://192.168.4.29:8000"  # Your laptop's IP address
+  # Alternative WSL2 options:
+  # server_url: "http://172.30.231.1:8000"  # WSL2 host IP
+  # server_url: "http://localhost:8000"     # If using port forwarding
+  timeout: 30.0
+  max_retries: 3
+  retry_delay: 1.0
+  faction: "legacy"  # or "dynasty"
+  action_mode: "rl"  # "rl" for RL training or "direct" for built-in agents
+  num_envs: 1
+
+# Training Configuration
+training:
+  mode: "decentralized"  # "centralized" or "decentralized"
+  shared_policy: false  # Whether to share policy across agents
+  total_timesteps: 1000000
+  learning_rate: 3e-4
+  batch_size: 64
+  n_epochs: 10
+  gamma: 0.99
+  gae_lambda: 0.95
+  clip_ratio: 0.2
+  value_loss_coef: 0.5
+  entropy_coef: 0.01
+  max_grad_norm: 0.5
+  update_frequency: 2048
+  eval_frequency: 10000
+
+# Agent Configuration
+agent:
+  # Default configuration for all agents
+  default:
+    hidden_sizes: [128, 128]  # Reduced for Jetson
+    activation: "tanh"
+    use_action_masking: true
+    learning_rate: 3e-4
+    gamma: 0.99
+    gae_lambda: 0.95
+    clip_ratio: 0.2
+    value_loss_coef: 0.5
+    entropy_coef: 0.01
+    max_grad_norm: 0.5
+    n_epochs: 10
+    batch_size: 64
+  
+  # Agent-specific configurations (override default)
+  agents:
+    # Example: specific configuration for a particular agent
+    # "agent_1":
+    #   hidden_sizes: [256, 256]
+    #   learning_rate: 1e-4
+
+# Logging Configuration
+logging:
+  log_interval: 10
+  save_interval: 100
+  eval_interval: 50
+  log_dir: "logs"
+  tensorboard: true
+  wandb: false
+  wandb_project: "w4a-remote-training"
+  wandb_entity: "trident-island"
+
+# Device Configuration (Jetson Orin Nano optimized)
+device:
+  use_gpu: true
+  gpu_id: 0
+  mixed_precision: false  # Disabled for stability on Jetson
+  memory_fraction: 0.8  # Use 80% of GPU memory
+
+# Monitoring Configuration
+monitoring:
+  gpu_monitoring: true
+  log_gpu_stats: true
+  gpu_log_interval: 100
+  memory_monitoring: true
+  performance_monitoring: true
+
+# W4A Specific Configuration
+w4a:
+  # Connection settings
+  connection:
+    keep_alive: true
+    connection_timeout: 30.0
+    request_timeout: 30.0
+    max_retries: 5
+    retry_backoff: 2.0
+  
+  # Environment settings
+  environment:
+    max_episode_steps: 5  # Very short episodes to prevent server crashes
+    render_mode: null
+    auto_reset: true
+  
+  # Multi-agent settings
+  multi_agent:
+    coordination: "independent"  # "independent", "centralized", "decentralized"
+    communication: false
+    shared_observations: false
+  
+  # Training settings
+  training:
+    episode_buffer_size: 1000
+    experience_buffer_size: 10000
+    trajectory_buffer_size: 100
+    update_batch_size: 64
+    gradient_accumulation_steps: 1
+  
+  # Evaluation settings
+  evaluation:
+    num_eval_episodes: 10
+    eval_frequency: 1000
+    save_best_model: true
+    early_stopping: false
+    early_stopping_patience: 100
+
+# Performance Optimization (Jetson specific)
+performance:
+  # Memory optimization
+  memory:
+    pin_memory: false  # Disabled for Jetson
+    non_blocking: false
+    memory_efficient_attention: false
+  
+  # Computation optimization
+  computation:
+    compile_model: false  # torch.compile not available on Jetson
+    jit_script: false
+    optimize_for_inference: false
+  
+  # Data loading optimization
+  data_loading:
+    num_workers: 0  # Single-threaded for Jetson
+    prefetch_factor: 2
+    persistent_workers: false
+
+# Checkpointing Configuration
+checkpointing:
+  save_frequency: 100
+  max_checkpoints: 10
+  save_best: true
+  save_last: true
+  checkpoint_dir: "logs/checkpoints"
+  model_dir: "logs/models"
+  
+  # Checkpoint contents
+  save_optimizer: true
+  save_scheduler: true
+  save_metrics: true
+  save_config: true
+
+# Experiment Configuration
+experiment:
+  name: "w4a-remote-training"
+  description: "Multi-agent RL training on remote W4A environment"
+  tags: ["w4a", "multi-agent", "ppo", "jetson"]
+  seed: 42
+  
+  # Resume settings
+  resume_from_checkpoint: null
+  resume_episode: 0
+  resume_timestep: 0
+  
+  # Early stopping
+  early_stopping:
+    enabled: false
+    patience: 100
+    min_delta: 0.01
+    monitor: "avg_reward"
+    mode: "max"
+
+# Debug Configuration
+debug:
+  enabled: false
+  log_level: "INFO"
+  log_frequency: 100
+  save_debug_info: false
+  debug_dir: "logs/debug"
+  
+  # Debugging features
+  features:
+    log_actions: false
+    log_observations: false
+    log_rewards: true
+    log_gradients: false
+    log_weights: false
+    log_activations: false
+
+# Validation Configuration
+validation:
+  enabled: true
+  frequency: 1000
+  num_episodes: 5
+  save_validation_results: true
+  validation_dir: "logs/validation"
+  
+  # Validation metrics
+  metrics:
+    - "episode_reward"
+    - "episode_length"
+    - "win_rate"
+    - "survival_rate"
+    - "action_distribution"
+    - "value_estimates"
+
+# Hyperparameter Search (optional)
+hyperparameter_search:
+  enabled: false
+  search_space:
+    learning_rate: [1e-4, 3e-4, 1e-3]
+    hidden_sizes: [[64, 64], [128, 128], [256, 256]]
+    gamma: [0.95, 0.99, 0.995]
+    gae_lambda: [0.9, 0.95, 0.99]
+  
+  # Search method
+  method: "random"  # "random", "grid", "bayesian"
+  num_trials: 10
+  max_trials: 50
+  
+  # Search optimization
+  optimization:
+    direction: "maximize"
+    metric: "avg_reward"
+    patience: 10
+    min_trials: 5

@@ -1,0 +1,73 @@
+# Base Configuration for Trident Island RL Agent
+# This configuration serves as a template for all training runs
+
+environment:
+  name: "CartPole-v1"  # Will be replaced with Trident Island environment
+  max_episode_steps: 500
+  render_mode: null
+  num_envs: 1
+
+training:
+  total_timesteps: 100000
+  learning_rate: 3e-4
+  batch_size: 64
+  n_epochs: 10
+  gamma: 0.99
+  gae_lambda: 0.95
+  clip_ratio: 0.2
+  value_loss_coef: 0.5
+  entropy_coef: 0.01
+  max_grad_norm: 0.5
+  update_frequency: 2048
+  eval_frequency: 10000
+
+agent:
+  type: "random"  # Will be replaced with specific agent types
+  hidden_sizes: [64, 64]
+  activation: "tanh"
+  use_action_masking: true
+
+logging:
+  log_interval: 10
+  save_interval: 100
+  eval_interval: 50
+  log_dir: "logs"
+  tensorboard: true
+  wandb: false
+
+device:
+  use_gpu: true
+  gpu_id: 0
+  mixed_precision: false
+
+# Trident Island specific configurations (to be filled when environment is available)
+trident:
+  regime_detection:
+    enabled: true
+    ltc_hidden_size: 64
+    regime_threshold: 0.8
+  
+  tactical_execution:
+    mappo_agents: 4
+    centralized_critic: true
+    shared_parameters: true
+  
+  heuristic_priming:
+    enabled: true
+    layers:
+      - strategic_doctrine
+      - operational_heuristics
+      - tactical_prioritization
+    guidance_strength: 0.5
+    annealing_rate: 0.99
+  
+  risk_critic:
+    enabled: true
+    risk_measure: "cvar"
+    confidence_level: 0.95
+    regime_dependent: true
+
+
+
+
+

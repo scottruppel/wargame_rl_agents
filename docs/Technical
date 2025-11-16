@@ -1,0 +1,46 @@
+
+**Key Technical Fixes**:
+1. **GPU Monitoring**: Fixed `tegrastats` parsing for Jetson Orin Nano
+   - Format: `GR3D_FREQ 71%` (not `GR3D_FREQ71%`)
+   - Proper parsing of GPU utilization, temperature, and memory
+   - Robust error handling for missing metrics
+2. **Tactical Executor**: Fixed device attribute access in `evaluate_actions`
+   - Used `next(self.parameters()).device` instead of `self.device`
+   - Resolved tensor dimension mismatches in batch processing
+3. **Enhanced Regime System**: Successfully integrated 10-regime detection
+   - `early_recon`, `intel_gathering`, `positioning`
+   - `capture_approach`, `capture_defense`, `capture_contest`
+   - `kill_ratio_recovery`, `kill_ratio_defense`
+   - `endgame_capture`, `endgame_attrition`
+
+**GPU Monitoring Solution for Jetson Orin Nano**:
+The key issue was incorrect parsing of `tegrastats` output. The correct format is:
+```
+RAM 4053/7620MB (lfb 3x4MB) SWAP 5/3810MB (cached 0MB) CPU [38%@1344,37%@1344,60%@1344,37%@1344,21%@729,26%@729] GR3D_FREQ 71% cpu@52.093C soc2@51.781C soc0@51.781C gpu@52.25C tj@52.656C soc1@52.656C VDD_IN 6802mW/6802mW VDD_CPU_GPU_CV 1697mW/1697mW VDD_SOC 1740mW/1740mW
+```
+
+**Critical Parsing Details**:
+- **GPU Utilization**: `GR3D_FREQ 71%` (space between GR3D_FREQ and percentage)
+- **GPU Temperature**: `gpu@52.25C` (extract number before 'C')
+- **RAM Usage**: `RAM 4053/7620MB` (used/total in MB)
+- **Command**: `timeout 2 tegrastats --interval 1000 | head -1`
+
+**Implementation**:
+```python
+# Correct parsing logic
+elif 'GR3D_FREQ' in part:
+    if i + 1 < len(parts):
+        freq = parts[i + 1].replace('%', '')
+        gpu_stats['gpu_utilization'] = float(freq)
+elif 'gpu@' in part.lower():
+    temp = part.split('@')[1].replace('C', '')
+    gpu_stats['gpu_temperature_c'] = float(temp)
+```
+
+This solution works reliably on Jetson Orin Nano and provides accurate GPU utilization monitoring.
+
+1. **Monitor Training Progress**
+   - **Console Logging**: Real-time progress every 50 episodes
+   - **WandB Logging**: Offline mode with cloud sync option
+   - **Local Logging**: Persistent files in `models/extended_training/`
+   - **GPU Monitoring**: `nvidia-smi -l 1` for utilization tracking
